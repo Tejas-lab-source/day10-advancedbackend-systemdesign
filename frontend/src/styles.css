@@ -1,0 +1,131 @@
+/* All colours are named here once per theme. The rest of the file only uses the names. */
+:root {
+  color-scheme: light;
+  --page: #f1f3f6;
+  --card: #ffffff;
+  --line: #d5dae1;
+  --text: #14181f;
+  --muted: #525b68;
+  --colour: #257de0;
+  --bw: #f47230;
+  --large: #00b894;
+  --good: #006c10;
+  --warn: #8a5200;
+  --bad: #b62324;
+  --primary: #1b64be;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0f1216;
+  --card: #191d23;
+  --line: #343b46;
+  --text: #f0f2f5;
+  --muted: #a7b0bd;
+  --colour: #338ced;
+  --bw: #e76624;
+  --large: #00a888;
+  --good: #3ecf54;
+  --warn: #fbb315;
+  --bad: #ff8080;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--text); font: 18px/1.4 system-ui, 'Segoe UI', sans-serif; }
+code { color: var(--muted); font: 15px ui-monospace, Consolas, monospace; }
+h2 { font-size: 22px; }
+ul, ol { list-style: none; padding: 0; }
+
+button {
+  padding: 8px 16px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:focus-visible { outline: 3px solid var(--colour); outline-offset: 2px; }
+button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+button.danger { padding: 4px 14px; border-color: var(--bad); color: var(--bad); }
+
+.loading { padding: 80px; text-align: center; font-size: 26px; }
+.page { display: grid; gap: 16px; max-width: 1920px; min-height: 100vh; margin: 0 auto; padding: 20px 28px; grid-template-rows: auto auto auto 1fr; }
+
+.top { display: flex; align-items: center; gap: 16px; }
+.top > div { flex: 1; }
+.top h1 { font-size: 34px; line-height: 1.15; }
+.top p { color: var(--muted); }
+.broker { padding: 8px 18px; border: 2px solid; border-radius: 8px; font-size: 22px; font-weight: 700; }
+.broker.up { color: var(--good); }
+.broker.down { color: var(--bad); }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.error { color: var(--bad); font-weight: 600; }
+
+.numbers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.figure { padding: 10px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.figure dt { color: var(--muted); font-size: 20px; }
+.figure dd { font-size: 52px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.figure.alert { border-color: var(--bad); }
+.figure.alert dt { color: var(--bad); }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: 16px; }
+.lanes { display: grid; gap: 16px; }
+.lane {
+  display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; padding: 16px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+}
+.lane-colour { --accent: var(--colour); }
+.lane-bw { --accent: var(--bw); }
+.lane-large { --accent: var(--large); }
+
+.queue { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding-right: 16px; border-right: 1px solid var(--line); }
+.queue-title { display: flex; align-items: baseline; justify-content: space-between; }
+.queue-body { display: flex; align-items: center; gap: 16px; }
+.queue-count { min-width: 72px; font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
+.sheets { display: flex; flex-wrap: wrap; align-content: center; gap: 4px; height: 60px; }
+.sheet { width: 15px; height: 20px; border-radius: 3px; background: var(--accent); }
+.more { color: var(--muted); font-size: 15px; }
+.queue-actions { display: flex; gap: 8px; }
+
+.printers { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; grid-auto-rows: minmax(186px, 1fr); }
+.printer { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--page); }
+.printer.is-printing { border-color: var(--accent); }
+.printer.is-dead { border: 2px dashed var(--bad); }
+.printer header, .printer footer { display: flex; align-items: center; justify-content: space-between; }
+.printer h3 { font-size: 24px; }
+.printer footer { min-height: 36px; }
+.status { color: var(--muted); font-weight: 600; }
+.is-idle .status { color: var(--good); }
+.is-dead .status, .is-offline .status { color: var(--bad); }
+.work { flex: 1; }
+.job-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.job-title { font-size: 20px; }
+.detail { color: var(--muted); font-size: 18px; }
+.tag { margin-left: 8px; color: var(--warn); font-weight: 700; }
+progress { width: 100%; height: 16px; border: 0; border-radius: 4px; background: var(--line); overflow: hidden; appearance: none; }
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--accent); transition: width 0.4s; }
+progress::-moz-progress-bar { background: var(--accent); }
+.empty { color: var(--muted); }
+
+aside { display: flex; flex-direction: column; gap: 16px; }
+.panel { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.panel header { display: flex; align-items: center; justify-content: space-between; min-height: 42px; }
+.dead-letters ul { max-height: 190px; overflow-y: auto; }
+.dead-letters li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.dead-letters small { display: block; color: var(--muted); font-size: 15px; }
+/* The list scrolls inside a fixed box, so new lines never push the page around. */
+.story { flex: 1; display: flex; flex-direction: column; min-height: 300px; }
+.story ol { flex: 1 1 0; margin-top: 8px; overflow-y: auto; }
+.story li { display: grid; grid-template-columns: 78px 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 17px; }
+.story time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.story .good span { color: var(--good); }
+.story .warn span { color: var(--warn); }
+.story .bad span { color: var(--bad); font-weight: 600; }
+
+@media (max-width: 1300px) {
+  main { grid-template-columns: 1fr; }
+}
+@media (max-width: 800px) {
+  .numbers { grid-template-columns: repeat(2, 1fr); }
+  .lane { grid-template-columns: 1fr; }
+  .queue { padding-right: 0; border-right: 0; }
+  .top { flex-wrap: wrap; }
+}
