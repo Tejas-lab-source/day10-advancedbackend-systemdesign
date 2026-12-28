@@ -1,0 +1,50 @@
+name: day10-print-jobs
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.4.2-management-alpine
+    # RabbitMQ stores its data under the node name, which contains the hostname.
+    # Without a fixed hostname, a new container would not find its old queues.
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-demo}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-demo}
+    ports:
+      # 127.0.0.1 means: only this laptop can open it.
+      - "127.0.0.1:${RABBITMQ_UI_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+    restart: unless-stopped
+
+  # The API, the dashboard and the printer processes.
+  app:
+    build: .
+    init: true
+    environment:
+      AMQP_URL: amqp://${RABBITMQ_USER:-demo}:${RABBITMQ_PASSWORD:-demo}@rabbitmq:5672
+      PAGE_MS: ${PAGE_MS:-1000}
+      MAX_ATTEMPTS: ${MAX_ATTEMPTS:-3}
+      RETRY_DELAY_MS: ${RETRY_DELAY_MS:-5000}
+      PRINTERS: ${PRINTERS:-colour:2,bw:2,large:1}
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-3000}:3000"
+    volumes:
+      - app-data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  rabbitmq-data:
+  app-data:
