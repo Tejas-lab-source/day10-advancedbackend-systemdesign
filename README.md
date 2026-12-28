@@ -17,27 +17,24 @@ Print jobs wait in a RabbitMQ queue. Free printers pick them up. If a printer di
 
 ```mermaid
 flowchart LR
-  UI["Dashboard<br/>(React)"] -->|"HTTP: send job, kill, requeue"| API["API<br/>(Node.js)"]
-  API -->|"live state"| UI
+  UI["Dashboard<br/>(React)"] <-->|HTTP| API["API<br/>(Node.js)"]
   API -->|"publish + confirm"| JX{{"print.jobs<br/>direct exchange"}}
-
-  subgraph RabbitMQ
-    JX -->|colour| QC[["print.colour"]]
-    JX -->|bw| QB[["print.bw"]]
-    JX -->|large| QL[["print.large"]]
-    RX{{"print.retry<br/>fanout exchange"}} --> RQ[["print.retry-wait"]]
-    RQ -->|"after 5 s"| JX
-    DX{{"print.dead<br/>fanout exchange"}} --> DQ[["print.dead-letters"]]
-  end
-
-  QC --> PC["colour printers"]
-  QB --> PB["black & white printers"]
-  QL --> PL["large format printers"]
-  PC & PB & PL -.->|"failed, try again"| RX
-  QC & QB & QL -.->|"failed 3 times"| DX
+  JX -->|colour| QC[["print.colour"]]
+  JX -->|bw| QB[["print.bw"]]
+  JX -->|large| QL[["print.large"]]
+  QC --> P["Printers<br/>(one process each,<br/>one type each)"]
+  QB --> P
+  QL --> P
+  P -->|"failed: publish again"| RX{{"print.retry<br/>fanout exchange"}}
+  P -->|"failed 3 times: nack"| DX{{"print.dead<br/>fanout exchange"}}
+  P -->|"printed"| R[("receipts")]
+  RX --> RQ[["print.retry-wait"]]
+  DX --> DQ[["print.dead-letters"]]
+  RQ -.->|"after 5 s"| JX
   DQ -.->|"requeue button"| API
-  PC & PB & PL --> R[("receipts<br/>jobs already printed")]
 ```
+
+Double-lined boxes are queues and six-sided boxes are exchanges. All of them are inside RabbitMQ.
 
 The API process starts the printers as child processes and gets their progress from them directly. That progress is only for the screen. The jobs travel only through RabbitMQ.
 
