@@ -80,3 +80,16 @@ it('sends an unreadable message to the dead letter queue instead of crashing', a
   await eventually(async () => (await stack.state()).deadJobs[0]?.id === 'unreadable', 'the bad message');
   expect((await stack.state()).printers.every((printer) => printer.name !== 'large-1' || printer.status !== 'dead')).toBe(true);
 });
+
+it('lets RabbitMQ give up on a job that kills every printer (poison message)', async () => {
+  const job = await stack.submit({ type: 'large', pages: 50 });
+  // The delivery limit in topology.ts is 10, so failed delivery number 11 is one too many.
+  for (let crash = 1; crash <= 11; crash++) {
+    await stack.waitForStatus(job.id, 'printing');
+    const { printer } = (await stack.job(job.id))!;
+    await stack.request('DELETE', `/api/printers/${printer}`);
+    await eventually(async () => (await stack.job(job.id))?.status !== 'printing', 'the printer to die');
+    if (crash < 11) await stack.request('POST', '/api/printers', { type: 'large' });
+  }
+  await eventually(async () => (await stack.state()).deadJobs.some((dead) => dead.id === job.id), 'the poison job');
+});
